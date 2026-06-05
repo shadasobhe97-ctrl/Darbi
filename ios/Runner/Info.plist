@@ -45,5 +45,9 @@
 	<true/>
 	<key>UIApplicationSupportsIndirectInputEvents</key>
 	<true/>
+	<key>NSCameraUsageDescription</key>
+<string>نحتاج الكاميرا لالتقاط صور الوثائق</string>
+<key>NSPhotoLibraryUsageDescription</key>
+<string>نحتاج الاستديو لرفع صور الوثائق</string>
 </dict>
 </plist>
