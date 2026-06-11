@@ -2,10 +2,12 @@ import 'dart:io';
 import 'package:flutter/material.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
 import 'package:image_picker/image_picker.dart';
+import 'package:flutter_bloc/flutter_bloc.dart';
 import '../../../../core/theme/app_colors.dart';
 import '../../../../core/theme/text_styles.dart';
 import '../../../../core/widgets/custom_button.dart';
 import '../../../../core/widgets/custom_textfield.dart';
+import '../cubit/driver_registration_cubit.dart';
 import 'driver_main_vehicle_screen.dart';
 
 class DriverIdentityScreen extends StatefulWidget {
@@ -25,7 +27,7 @@ class _DriverIdentityScreenState extends State<DriverIdentityScreen> {
   final List<String> _genderOptions = ['ذكر', 'أنثى'];
 
   File? _licenseImage;
-  File? _criminalRecordImage;
+  File? _passportImage;
 
   final ImagePicker _picker = ImagePicker();
 
@@ -70,7 +72,7 @@ class _DriverIdentityScreenState extends State<DriverIdentityScreen> {
         if (isLicense) {
           _licenseImage = File(picked.path);
         } else {
-          _criminalRecordImage = File(picked.path);
+          _passportImage = File(picked.path);
         }
       });
     }
@@ -103,27 +105,37 @@ class _DriverIdentityScreenState extends State<DriverIdentityScreen> {
       return;
     }
 
-    if (_licenseImage == null || _criminalRecordImage == null) {
+    if (_licenseImage == null || _passportImage == null) {
       ScaffoldMessenger.of(context).showSnackBar(const SnackBar(
-          content: Text('الرجاء رفع صورة الرخصة والورقة الجنائية'),
+          content: Text('الرجاء رفع صورة الرخصة وصورة جواز السفر'),
           backgroundColor: Colors.redAccent));
       return;
     }
 
+    // حفظ البيانات في الكيوبت
+    context.read<DriverRegistrationCubit>().submitIdentity(
+      nationalId: _nationalIdController.text.trim(),
+      licenseNumber: _licenseNumberController.text.trim(),
+      licenseExpiry: _licenseExpiryDate!.toIso8601String(),
+      gender: _selectedGender!,
+      licenseImagePath: _licenseImage!.path,
+      passportPath: _passportImage!.path,
+    );
+
+    // 1️⃣ أولاً: جلب النسخة الحالية من الكيوبت اللي شغالين عليه توا
+    final registrationCubit = context.read<DriverRegistrationCubit>();
+
+    // 2️⃣ ثانياً: تمرير نفس النسخة للشاشة الجاية عشان تقراها بدون إيرور
     Navigator.push(
       context,
       MaterialPageRoute(
-        builder: (_) => DriverMainVehicleScreen(
-          nationalId: _nationalIdController.text.trim(),
-          licenseNumber: _licenseNumberController.text.trim(),
-          licenseExpiry: _licenseExpiryDate!.toIso8601String(),
-          gender: _selectedGender!,
-          licenseImage: _licenseImage!,
-          criminalRecordImage: _criminalRecordImage!,
+        builder: (context) => BlocProvider.value(
+          value: registrationCubit, // نمرروا نفس الكيوبت الحالي بالملي
+          child: const DriverMainVehicleScreen(), 
         ),
       ),
     );
-  }
+  } // 👈 هنا تم إغلاق الدالة الصح اللي كانت مسببة الإيرور
 
   @override
   Widget build(BuildContext context) {
@@ -143,7 +155,6 @@ class _DriverIdentityScreenState extends State<DriverIdentityScreen> {
 
     return Scaffold(
       backgroundColor: bgColor,
-      // ← هذا السطر يحل مشكلة الكيبورد يطغى على المحتوى
       resizeToAvoidBottomInset: true,
       appBar: AppBar(
         backgroundColor: bgColor,
@@ -157,7 +168,6 @@ class _DriverIdentityScreenState extends State<DriverIdentityScreen> {
                 .copyWith(fontSize: 18.sp)),
         centerTitle: true,
       ),
-      // ← الزر ثابت في الأسفل دائماً
       bottomNavigationBar: Padding(
         padding: EdgeInsets.fromLTRB(24.w, 0, 24.w, 24.h),
         child: CustomButton(
@@ -167,7 +177,6 @@ class _DriverIdentityScreenState extends State<DriverIdentityScreen> {
       ),
       body: SafeArea(
         child: SingleChildScrollView(
-          // ← هذا هو الحل — سكرول حر بدون قيود
           physics: const BouncingScrollPhysics(),
           padding: EdgeInsets.symmetric(horizontal: 24.w),
           child: Form(
@@ -312,10 +321,10 @@ class _DriverIdentityScreenState extends State<DriverIdentityScreen> {
                 SizedBox(height: 12.h),
 
                 _buildUploadCard(
-                  title: 'الورقة الجنائية',
+                  title: 'صورة جواز السفر',
                   subtitle: 'اضغط للتصوير أو الرفع من الاستديو',
-                  image: _criminalRecordImage,
-                  icon: Icons.description_outlined,
+                  image: _passportImage,
+                  icon: Icons.book_outlined,
                   primaryColor: primaryColor,
                   surfaceColor: surfaceColor,
                   textColor: textColor,
@@ -324,7 +333,6 @@ class _DriverIdentityScreenState extends State<DriverIdentityScreen> {
                   onTap: () => _pickImage(false),
                 ),
 
-                // مساحة إضافية في الأسفل باش ما يتغطاش بالزر
                 SizedBox(height: 32.h),
               ],
             ),

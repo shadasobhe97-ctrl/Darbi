@@ -11,11 +11,11 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:darpi/main.dart';
 
 void main() {
-  testWidgets('DarbiApp initializes smoke test', (WidgetTester tester) async {
+  testWidgets('DarpiApp initializes smoke test', (WidgetTester tester) async {
     // Build our app and trigger a frame.
-    await tester.pumpWidget(const DarbiApp());
+    await tester.pumpWidget(const DarpiApp());
 
     // Verify that our app initialized successfully.
-    expect(find.text('DARBI App Initialized'), findsOneWidget);
+    expect(find.text('DARPI App Initialized'), findsOneWidget);
   });
 }

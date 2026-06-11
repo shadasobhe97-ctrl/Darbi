@@ -33,7 +33,6 @@ class StorageService {
     final prefs = await SharedPreferences.getInstance();
     await prefs.setBool(_themeKey, isDarkMode); // حفظ قيمة True أو False
   }
- 
 
   // دالة قراءة الثيم: تستخدم في الـ main.dart عند بداية تشغيل التطبيق ليعرف بأي مظهر يفتح
   static Future<bool> getThemeMode() async {
@@ -43,11 +42,12 @@ class StorageService {
   }
 
   // ===== دالات القراءة لبيانات المستخدم =====
-   // دالة جلب الحالة
+  // دالة جلب الحالة
   static Future<String?> getUserStatus() async {
     final prefs = await SharedPreferences.getInstance();
     return prefs.getString(_statusKey);
   }
+
   static Future<String?> getToken() async {
     final prefs = await SharedPreferences.getInstance();
     return prefs.getString(_tokenKey);
@@ -74,9 +74,17 @@ class StorageService {
     return token != null && token.isNotEmpty;
   }
 
-  // ===== مسح البيانات عند تسجيل الخروج =====
+  // ===== مسح البيانات عند تسجيل الخروج (تعديل آمن ومهم للتطبيق) =====
   static Future<void> clearAll() async {
     final prefs = await SharedPreferences.getInstance();
+    
+    // 💡 الإضافة المهمة: نقرأ خيار الثيم الحالي ونحفظه في متغير مؤقت قبل المسح
+    final bool currentTheme = prefs.getBool(_themeKey) ?? false;
+    
+    // مسح كل البيانات (التوكن، الاسم، الآيدي، الحالة) لضمان الخروج الآمن
     await prefs.clear();
+    
+    // إعادة تخزين حالة الثيم فقط عشان التطبيق ما يضربش ويرجع لايت مودي بعد الـ Logout
+    await prefs.setBool(_themeKey, currentTheme);
   }
 }

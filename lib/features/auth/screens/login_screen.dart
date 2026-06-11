@@ -1,6 +1,6 @@
 import 'package:darpi/core/utils/storage_service.dart';
 import 'package:darpi/features/app_entry/screen/role_selection_screen.dart';
-import 'package:darpi/features/auth/login/cubit/login_state.dart';
+import 'package:darpi/features/auth/state/login_state.dart';
 import 'package:darpi/features/driver/screen/home_screen.dart';
 import 'package:darpi/features/parent/screen/home_screen.dart';
 import 'package:flutter/material.dart';
@@ -10,11 +10,10 @@ import '../../../core/theme/app_colors.dart';
 import '../../../core/theme/text_styles.dart';
 import '../../../core/widgets/custom_button.dart';      
 import '../../../core/widgets/custom_textfield.dart';   
-import 'cubit/login_cubit.dart';                     
-import 'package:darpi/features/auth/forgot_password/forgot_password_screen.dart';
-import 'package:darpi/features/auth/register/register_screen.dart';
+import '../cubit/login_cubit.dart';                     
+import 'package:darpi/features/auth/screens/forgot_password_screen.dart';
+import '../../driver/driver_registration/screens/driver_pending_screen.dart';
 
-import '../../driver/driver_registration/screens/driver_pending_screen.dart'; // شاشة الانتظار الافتراضية للسائق
 
 class LoginScreen extends StatefulWidget {
   final int? roleId; 

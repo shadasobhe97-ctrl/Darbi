@@ -1,14 +1,20 @@
+import 'package:darpi/features/auth/state/password_reset_state.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
-import 'password_reset_state.dart';
 
 class PasswordResetCubit extends Cubit<PasswordResetState> {
+  String? phoneNumber; // نحفظ الهاتف هنا ليبقى معنا
+
   PasswordResetCubit() : super(PasswordResetInitial());
 
-  // 1. ميثود إرسال الرمز
+  // إرسال الـ OTP
   void sendOTP({required String phone}) async {
+    this.phoneNumber = phone; 
     emit(PasswordResetLoading());
     try {
-      // التعديل هني: استخدمنا milliseconds بدل seconds الكسرية
+      // [للربط النهائي: امسحي الـ delay واستخدمي الكود التالي]
+      // await ApiService.sendOtp(phone: phone);
+      
+      // [للتجربة حالياً]:
       await Future.delayed(const Duration(milliseconds: 1500));
       emit(PasswordResetOTPSent());
     } catch (e) {
@@ -16,12 +22,15 @@ class PasswordResetCubit extends Cubit<PasswordResetState> {
     }
   }
 
-  // 3. ميثود حفظ كلمة المرور الجديدة
+  // تغيير كلمة المرور
   void resetPassword({required String newPassword}) async {
-    // وتأكدي أن اسمها void مش class
+    if (phoneNumber == null) return;
     emit(PasswordResetLoading());
     try {
-      // التعديل هني أيضاً: 1500 ملي ثانية
+      // [للربط النهائي: امسحي الـ delay واستخدمي الكود التالي]
+      // await ApiService.resetPassword(phone: phoneNumber!, newPassword: newPassword);
+      
+      // [للتجربة حالياً]:
       await Future.delayed(const Duration(milliseconds: 1500));
       emit(PasswordResetSuccess());
     } catch (e) {

@@ -1,12 +1,12 @@
 import 'dart:async';
-import 'package:darpi/features/auth/login/login_screen.dart';
+import 'package:darpi/features/auth/screens/login_screen.dart';
+import 'package:darpi/features/driver/driver_registration/screens/driver_pending_screen.dart';
+import 'package:darpi/features/driver/screen/home_screen.dart';
+import 'package:darpi/features/parent/screen/home_screen.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
 import '../../../core/utils/storage_service.dart';
-import 'role_selection_screen.dart';
-// لما تنشئي الشاشتين هاديتين حذفي الـ // من قدامهم
-// import '../../driver/screen/driver_home_screen.dart';
-// import '../../parent/screen/parent_home_screen.dart';
+
 
 class SplashScreen extends StatefulWidget {
   const SplashScreen({super.key});
@@ -47,56 +47,33 @@ class _SplashScreenState extends State<SplashScreen>
     if (isLoggedIn) {
       final roleId = await StorageService.getRoleId();
       final status = await StorageService.getUserStatus(); // جلب الحالة
+
       if (!mounted) return;
 
       if (roleId == 4) {
-        // سائق — لما تنشئي DriverHomeScreen فعّلي هذا
-        // Navigator.pushReplacement(
-        //   context,
-        //   MaterialPageRoute(builder: (_) => const DriverHomeScreen()),
-        // );
-       
-        /*if (roleId == 4 && status == 'pending') {
-      // 👈 سائق ومزال الإدارة ما وافقتش عليه
-      Navigator.pushReplacement(
-        context,
-        MaterialPageRoute(builder: (_) => const DriverPendingScreen()),
-      );
-    } else {
-      // ولي أمر أو سائق مقبول
-      Navigator.pushReplacement(
-        context,
-        MaterialPageRoute(builder: (_) => const RoleSelectionScreen()), // أو الهوم الحقيقية مستقبلاً
-      );
-    }
-  } else {
-    Navigator.pushReplacement(
-      context,
-      MaterialPageRoute(builder: (_) => const RoleSelectionScreen()),
-    );
-  }
-} */
-
-
-        // مؤقتاً روح لاختيار الدور
-        Navigator.pushReplacement(
-          context,
-          MaterialPageRoute(builder: (_) => const LoginScreen()),
-        );
+        // 🏎️ منطق السائق الذكي
+        if (status == 'pending') {
+          // سائق في انتظار موافقة الإدارة
+          Navigator.pushReplacement(
+            context,
+            MaterialPageRoute(builder: (_) => const DriverPendingScreen()),
+          );
+        } else {
+          // سائق مقبول وجاهز للعمل
+          Navigator.pushReplacement(
+            context,
+            MaterialPageRoute(builder: (_) => const DriverHomeScreen()),
+          );
+        }
       } else {
-        // ولي أمر — لما تنشئي ParentHomeScreen فعّلي هذا
-        // Navigator.pushReplacement(
-        //   context,
-        //   MaterialPageRoute(builder: (_) => const ParentHomeScreen()),
-        // );
-        // مؤقتاً روح لاختيار الدور
+        // 👪 ولي أمر
         Navigator.pushReplacement(
           context,
-          MaterialPageRoute(builder: (_) => const LoginScreen()),
+          MaterialPageRoute(builder: (_) => const ParentHomeScreen()),
         );
       }
     } else {
-      // ما سجل دخول — اختيار الدور
+      // ما سجل دخول — اختيار الدور أو اللوكن مباشرة
       Navigator.pushReplacement(
         context,
         MaterialPageRoute(builder: (_) => const LoginScreen()),

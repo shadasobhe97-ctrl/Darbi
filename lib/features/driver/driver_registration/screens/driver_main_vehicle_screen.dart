@@ -6,26 +6,12 @@ import '../../../../core/theme/app_colors.dart';
 import '../../../../core/theme/text_styles.dart';
 import '../../../../core/widgets/custom_button.dart';
 import '../../../../core/widgets/custom_textfield.dart';
-import 'driver_pending_screen.dart';
+import 'package:flutter_bloc/flutter_bloc.dart';
+import '../cubit/driver_registration_cubit.dart';
+import 'driver_location_screen.dart';
 
 class DriverMainVehicleScreen extends StatefulWidget {
-  // ← استلام البيانات من DriverIdentityScreen
-  final String nationalId;
-  final String licenseNumber;
-  final String licenseExpiry;
-  final String gender;
-  final File licenseImage;
-  final File criminalRecordImage;
-
-  const DriverMainVehicleScreen({
-    super.key,
-    required this.nationalId,
-    required this.licenseNumber,
-    required this.licenseExpiry,
-    required this.gender,
-    required this.licenseImage,
-    required this.criminalRecordImage,
-  });
+  const DriverMainVehicleScreen({super.key});
 
   @override
   State<DriverMainVehicleScreen> createState() =>
@@ -38,9 +24,12 @@ class _DriverMainVehicleScreenState extends State<DriverMainVehicleScreen> {
   final _plateNumberController = TextEditingController();
   final _manufactureYearController = TextEditingController();
   final _passengerCountController = TextEditingController();
+  final _colorController = TextEditingController();
+  bool _hasAC = true;
 
   File? _vehicleRegistrationImage; // كتيب المركبة
   File? _vehicleImage;             // صورة المركبة
+  File? _insuranceImage;           // صورة التأمين
 
   final ImagePicker _picker = ImagePicker();
 
@@ -50,11 +39,12 @@ class _DriverMainVehicleScreenState extends State<DriverMainVehicleScreen> {
     _plateNumberController.dispose();
     _manufactureYearController.dispose();
     _passengerCountController.dispose();
+    _colorController.dispose();
     super.dispose();
   }
 
   // فتح الكاميرا أو الاستديو
-  Future<void> _pickImage(bool isRegistration) async {
+  Future<void> _pickImage(String type) async {
     final choice = await showModalBottomSheet<ImageSource>(
       context: context,
       builder: (_) => SafeArea(
@@ -85,10 +75,12 @@ class _DriverMainVehicleScreenState extends State<DriverMainVehicleScreen> {
 
     if (picked != null) {
       setState(() {
-        if (isRegistration) {
+        if (type == 'registration') {
           _vehicleRegistrationImage = File(picked.path);
-        } else {
+        } else if (type == 'vehicle') {
           _vehicleImage = File(picked.path);
+        } else if (type == 'insurance') {
+          _insuranceImage = File(picked.path);
         }
       });
     }
@@ -97,25 +89,40 @@ class _DriverMainVehicleScreenState extends State<DriverMainVehicleScreen> {
   void _submitAllData() {
     if (!_formKey.currentState!.validate()) return;
 
-    if (_vehicleRegistrationImage == null || _vehicleImage == null) {
+    if (_vehicleRegistrationImage == null || _vehicleImage == null || _insuranceImage == null) {
       ScaffoldMessenger.of(context).showSnackBar(
         const SnackBar(
-          content: Text('الرجاء رفع صورة كتيب المركبة وصورة المركبة'),
+          content: Text('الرجاء رفع جميع الصور والمستندات المطلوبة للمركبة'),
           backgroundColor: Colors.redAccent,
         ),
       );
       return;
     }
 
-    // هنا لاحقاً ترسلين كل البيانات للسيرفر:
-    // بيانات الهوية جات من widget.nationalId, widget.licenseNumber ...إلخ
-    // بيانات المركبة من الكنترولرات
-    // الصور كلها جاهزة
+    // حفظ البيانات في الكيوبت
+    context.read<DriverRegistrationCubit>().submitVehicle(
+      vehicleModel: _vehicleModelController.text.trim(),
+      plateNumber: _plateNumberController.text.trim(),
+      passengerCount: int.parse(_passengerCountController.text.trim()),
+      manufactureYear: _manufactureYearController.text.trim(),
+      color: _colorController.text.trim(),
+      hasAC: _hasAC,
+      vehicleImagePath: _vehicleImage!.path,
+      vehicleRegistrationPath: _vehicleRegistrationImage!.path,
+      insurancePath: _insuranceImage!.path,
+    );
 
-    Navigator.pushAndRemoveUntil(
+    // جلب الكيوبت الحالي وتمريره لشاشة الموقع
+    final registrationCubit = context.read<DriverRegistrationCubit>();
+
+    Navigator.push(
       context,
-      MaterialPageRoute(builder: (_) => const DriverPendingScreen()),
-      (route) => false,
+      MaterialPageRoute(
+        builder: (context) => BlocProvider.value(
+          value: registrationCubit,
+          child: const DriverLocationScreen(),
+        ),
+      ),
     );
   }
 
@@ -222,6 +229,51 @@ class _DriverMainVehicleScreenState extends State<DriverMainVehicleScreen> {
                       ),
                       SizedBox(height: 28.h),
 
+                      CustomTextField(
+                        label: 'لون المركبة',
+                        hint: 'مثال: أبيض',
+                        prefixIcon: Icons.color_lens_outlined,
+                        controller: _colorController,
+                        validator: (v) =>
+                            v == null || v.isEmpty ? 'لون المركبة مطلوب' : null,
+                      ),
+                      SizedBox(height: 16.h),
+
+                      // المكيف
+                      Container(
+                        padding: EdgeInsets.symmetric(horizontal: 16.w, vertical: 8.h),
+                        decoration: BoxDecoration(
+                          color: surfaceColor,
+                          borderRadius: BorderRadius.circular(15.r),
+                          border: Border.all(color: borderColor),
+                        ),
+                        child: Row(
+                          mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                          children: [
+                            Row(
+                              children: [
+                                Icon(Icons.ac_unit, color: primaryColor, size: 20.sp),
+                                SizedBox(width: 12.w),
+                                Text(
+                                  'هل المركبة مكيفة؟',
+                                  style: AppTextStyles.body(color: textColor).copyWith(fontSize: 14.sp),
+                                ),
+                              ],
+                            ),
+                            Switch(
+                              value: _hasAC,
+                              activeColor: primaryColor,
+                              onChanged: (val) {
+                                setState(() {
+                                  _hasAC = val;
+                                });
+                              },
+                            ),
+                          ],
+                        ),
+                      ),
+                      SizedBox(height: 28.h),
+
                       Text(
                         'صور ومستندات المركبة',
                         style: AppTextStyles.body(color: textColor)
@@ -239,7 +291,7 @@ class _DriverMainVehicleScreenState extends State<DriverMainVehicleScreen> {
                         textColor: textColor,
                         subTextColor: subTextColor,
                         borderColor: borderColor,
-                        onTap: () => _pickImage(true),
+                        onTap: () => _pickImage('registration'),
                       ),
                       SizedBox(height: 12.h),
 
@@ -253,7 +305,21 @@ class _DriverMainVehicleScreenState extends State<DriverMainVehicleScreen> {
                         textColor: textColor,
                         subTextColor: subTextColor,
                         borderColor: borderColor,
-                        onTap: () => _pickImage(false),
+                        onTap: () => _pickImage('vehicle'),
+                      ),
+                      SizedBox(height: 12.h),
+
+                      _buildUploadCard(
+                        title: 'صورة التأمين',
+                        subtitle: 'اضغط للتصوير أو الرفع من الاستديو',
+                        image: _insuranceImage,
+                        icon: Icons.shield_outlined,
+                        primaryColor: primaryColor,
+                        surfaceColor: surfaceColor,
+                        textColor: textColor,
+                        subTextColor: subTextColor,
+                        borderColor: borderColor,
+                        onTap: () => _pickImage('insurance'),
                       ),
                       SizedBox(height: 24.h),
                     ],
@@ -265,7 +331,7 @@ class _DriverMainVehicleScreenState extends State<DriverMainVehicleScreen> {
             Padding(
               padding: EdgeInsets.symmetric(horizontal: 24.w, vertical: 16.h),
               child: CustomButton(
-                title: 'إنهاء وإرسال للمراجعة',
+                title: 'التالي — تحديد الموقع',
                 onTap: _submitAllData,
               ),
             ),

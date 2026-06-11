@@ -49,5 +49,13 @@
 <string>نحتاج الكاميرا لالتقاط صور الوثائق</string>
 <key>NSPhotoLibraryUsageDescription</key>
 <string>نحتاج الاستديو لرفع صور الوثائق</string>
+
+
+
+<key>NSLocationWhenInUseUsageDescription</key>
+<string>نحتاج إلى الوصول لموقعك لتحديد نطاق عملك المعتاد وتوصيلك بأولياء الأمور.</string>
+<key>NSLocationAlwaysUsageDescription</key>
+<string>نحتاج إلى الوصول لموقعك لتحديد نطاق عملك المعتاد وتوصيلك بأولياء الأمور.</string>
+
 </dict>
 </plist>

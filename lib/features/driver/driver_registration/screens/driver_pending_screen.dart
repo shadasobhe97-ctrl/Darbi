@@ -1,5 +1,5 @@
 import 'package:darpi/core/utils/storage_service.dart';
-import 'package:darpi/features/auth/login/login_screen.dart';
+import 'package:darpi/features/auth/screens/login_screen.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
 import '../../../../core/theme/app_colors.dart';

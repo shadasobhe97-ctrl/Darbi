@@ -45,9 +45,9 @@ static const Color lightPrimarySoft = Color(0xFFE0F4F7);
   // =========================
 
   // الخلفيات
-  static const Color darkBackground = Color(0xFF0B1115);
-  static const Color darkSurface = Color(0xFF111827);
-  static const Color darkCard = Color(0xFF1F2937);
+  static const Color darkBackground = Color(0xFF0C1325); // أزرق كحلي داكن
+  static const Color darkSurface = Color(0xFF16223F);    // أزرق كحلي متوسط للأسطح
+  static const Color darkCard = Color(0xFF1E2D4A);       // أزرق كحلي للبطاقات
 
   // الألوان الأساسية
   //static const Color darkPrimary = Color(0xFF14B8D4);
@@ -66,7 +66,7 @@ static const Color lightPrimarySoft = Color(0xFFE0F4F7);
   static const Color darkTextHint = Color(0xFF6B7280);
 
   // الحدود
-  static const Color darkBorder = Color(0xFF243041);
+  static const Color darkBorder = Color(0xFF2A3C5A);
 
   // =========================
   // COMMON COLORS
